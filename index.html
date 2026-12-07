@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Trading Victory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:16px}
+.app{max-width:520px;margin:auto}
+h1{text-align:center;color:#f5c75e;font-size:25px}
+.sub{text-align:center;color:#aeb8ca;font-size:13px}
+.card{background:#1c2638;border:1px solid #34435a;border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:17px;color:#f5c75e;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#111a29;padding:13px;border-radius:12px}
+.stat small{color:#aeb8ca}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+input{width:100%;padding:13px;background:#101522;color:white;border:1px solid #53627a;border-radius:9px;font-size:17px;margin:7px 0 13px}
+label{font-size:13px;color:#c4ccda}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:bold;margin:6px 0;cursor:pointer}
+.gold{background:#edbd4c;color:#171717}
+.green{background:#16864d;color:white}
+.orange{background:#a86b21;color:white}
+.secondary{background:#34435a;color:white}
+.danger{background:#963f43;color:white}
+.progress{height:10px;background:#34435a;border-radius:10px;overflow:hidden;margin-top:12px}
+.fill{height:100%;background:#35c77a;width:0%;transition:width .5s}
+.steps{display:flex;align-items:end;justify-content:center;gap:5px;height:120px;padding:10px}
+.step{background:linear-gradient(135deg,#f8d778,#9d6b1c);width:13%;border-radius:5px 5px 0 0;position:relative}
+.step:nth-child(1){height:20%}.step:nth-child(2){height:35%}
+.step:nth-child(3){height:50%}.step:nth-child(4){height:65%}
+.step:nth-child(5){height:80%}.step:nth-child(6){height:95%}
+.character{font-size:28px;position:absolute;top:-34px;left:50%;transform:translateX(-50%)}
+.message{text-align:center;color:#f5d77f;line-height:1.6}
+.history{font-size:13px;color:#c4ccda;line-height:1.9}
+.hidden{display:none}
+#celebration{position:fixed;inset:0;background:#101522ee;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:25px}
+#celebration h2{font-size:28px}
+#celebration .emoji{font-size:65px}
+#celebration p{line-height:1.7}
+.confetti{position:fixed;top:-15px;font-size:23px;animation:fall 2.5s linear forwards;z-index:8;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg);opacity:0}}
+footer{text-align:center;color:#8190a7;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🏆 DAILY TRADING VICTORY</h1>
+<div class="sub">YOUR JOURNEY • YOUR DISCIPLINE • YOUR VICTORY</div>
+
+<div class="card">
+<h2>⚙️ Journey Settings</h2>
+<label>Starting date</label>
+<input id="startDate" type="date" value="2026-12-08">
+<label>Starting balance (₹)</label>
+<input id="initial" type="number" value="384" min="0" step="0.01">
+<label>Current month daily target (%)</label>
+<input id="rate" type="number" value="10" min="0" step="0.1">
+<label>Next month daily target (%)</label>
+<input id="nextRate" type="number" value="5" min="0" step="0.1">
+<button class="gold" onclick="applySettings()">Apply settings</button>
+<p class="sub">Settings can be changed before the first day is completed.</p>
+</div>
+
+<div class="card">
+<h2>📅 DAILY CHALLENGE</h2>
+<div class="grid">
+<div class="stat"><small>Active date</small><strong id="date">--</strong></div>
+<div class="stat"><small>Starting balance</small><strong id="balance">₹384</strong></div>
+<div class="stat"><small>Profit target</small><strong id="target">₹38.40</strong></div>
+<div class="stat"><small>Target balance</small><strong id="targetBalance">₹422.40</strong></div>
+</div>
+<p class="sub" id="rateText">Daily target: 10%</p>
+<div class="progress"><div class="fill" id="progress"></div></div>
+</div>
+
+<div class="card">
+<h2>🪜 YOUR VICTORY STAIRCASE</h2>
+<div class="steps" id="stairs">
+<div class="step"></div><div class="step"></div>
+<div class="step"></div><div class="step"></div>
+<div class="step"></div><div class="step"></div>
+</div>
+<div class="message" id="stepMessage">Your next victory begins with one step.</div>
+</div>
+
+<div class="card">
+<h2>💰 Enter Actual Trading Result</h2>
+<label>Today's actual profit or loss (₹)</label>
+<input id="actual" type="number" step="0.01" placeholder="Example: 15 or -5">
+<p class="sub">Enter a positive amount for profit, negative for loss, or zero for no profit.</p>
+<div class="stat">
+<small>Expected closing balance</small>
+<strong id="closing">₹384.00</strong>
+</div>
+<button class="green" onclick="closeDay(true)">YES – TARGET ACHIEVED</button>
+<button class="orange" onclick="closeDay(false)">NOT ACHIEVED – CLOSE DAY</button>
+<p class="sub">The app checks your actual result. A victory is recorded only when actual profit reaches the target. Either button closes the day and moves to the next date.</p>
+</div>
+
+<div class="card">
+<h2>📊 WEEKLY REPORT</h2>
+<div class="grid">
+<div class="stat"><small>Weekly profit/loss</small><strong id="weekProfit">₹0</strong></div>
+<div class="stat"><small>Successful days</small><strong id="weekWins">0</strong></div>
+</div>
+<p class="sub" id="weekInfo">Monday to Sunday</p>
+</div>
+
+<div class="card">
+<h2>🏅 MONTHLY REPORT</h2>
+<div class="grid">
+<div class="stat"><small>Monthly profit/loss</small><strong id="monthProfit">₹0</strong></div>
+<div class="stat"><small>Successful days</small><strong id="monthWins">0</strong></div>
+</div>
+<p class="sub" id="monthInfo">Monthly performance</p>
+</div>
+
+<div class="card">
+<h2>📜 JOURNEY HISTORY</h2>
+<div class="history" id="history">No completed days yet.</div>
+</div>
+
+<div class="card">
+<h2>💾 MANUAL BACKUP</h2>
+<p class="sub">Download your progress after each completed day. Keep the backup file safe.</p>
+<button class="gold" onclick="backup()">⬇ Download backup</button>
+<label>Restore a previous backup</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<button class="secondary" onclick="restore()">Restore progress</button>
+</div>
+<footer>DAILY TRADING VICTORY • DISCIPLINE OVER EMOTION</footer>
+</div>
+
+<div id="celebration">
+<div>
+<div class="emoji" id="celebrateEmoji">🌟</div>
+<h2 id="celebrateTitle">VICTORY!</h2>
+<p id="celebrateText"></p>
+<button class="gold" onclick="document.getElementById('celebration').style.display='none'">CONTINUE JOURNEY</button>
+</div>
+</div>
+
+<script>
+let state={
+ startDate:"2026-12-08",
+ initial:384,
+ balance:384,
+ rate:10,
+ nextRate:5,
+ activeDate:"2026-12-08",
+ records:[]
+};
+
+const money=n=>"₹"+Number(n).toFixed(2);
+const parseDate=s=>new Date(s+"T12:00:00");
+const addDay=s=>{
+ let d=parseDate(s);d.setDate(d.getDate()+1);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+};
+const month=s=>s.slice(0,7);
+const monday=s=>{
+ let d=parseDate(s),day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ return d.toISOString().slice(0,10);
+};
+
+function applySettings(){
+ if(state.records.length){
+  alert("Settings are locked after the first completed day. Future monthly percentage can be updated at month end.");
+  return;
+ }
+ let date=document.getElementById("startDate").value;
+ let initial=Number(document.getElementById("initial").value);
+ let rate=Number(document.getElementById("rate").value);
+ let next=Number(document.getElementById("nextRate").value);
+ if(!date||!Number.isFinite(initial)||initial<0||rate<0||next<0){
+  alert("Please enter valid settings.");return;
+ }
+ state.startDate=date;state.activeDate=date;
+ state.initial=initial;state.balance=initial;
+ state.rate=rate;state.nextRate=next;
+ render();
+ alert("Settings applied successfully.");
+}
+
+function render(){
+ let target=state.balance*state.rate/100;
+ document.getElementById("date").textContent=state.activeDate;
+ document.getElementById("balance").textContent=money(state.balance);
+ document.getElementById("target").textContent=money(target);
+ document.getElementById("targetBalance").textContent=money(state.balance+target);
+ document.getElementById("rateText").textContent="Daily target: "+state.rate+"%";
+ document.getElementById("actual").value="";
+ document.getElementById("closing").textContent=money(state.balance);
+ document.getElementById("progress").style.width="0%";
+ document.getElementById("stepMessage").textContent=
+ "Journey step "+(state.records.length+1)+" • Keep climbing!";
+ document.getElementById("history").innerHTML=state.records.length?
+ state.records.map(r=>r.date+" — "+(r.result>=0?"+":"")+money(r.result)+
+ " — "+(r.achieved?"🏆 Target achieved":"💪 Motivation")).join("<br>"):
+ "No completed days yet.";
+ reports();
+}
+
+document.getElementById("actual").addEventListener("input",()=>{
+ let v=Number(document.getElementById("actual").value);
+ if(document.getElementById("actual").value==="")v=0;
+ document.getElementById("closing").textContent=money(state.balance+v);
+ let target=state.balance*state.rate/100;
+ let pct=target>0?Math.max(0,Math.min(100,v/target*100)):(v>=0?100:0);
+ document.getElementById("progress").style.width=pct+"%";
+});
+
+function closeDay(yes){
+ let field=document.getElementById("actual");
+ if(field.value.trim()===""){
+  alert("Please enter your actual profit or loss first.");return;
+ }
+ let result=Number(field.value);
+ if(!Number.isFinite(result)||!Number.isFinite(state.balance+result)){
+  alert("Please enter a valid amount.");return;
+ }
+ let target=state.balance*state.rate/100;
+ let achieved=result>=target;
+ if(yes&&!achieved){
+  alert("Your actual profit is below the target. Please select NOT ACHIEVED.");
+  return;
+ }
+ let oldMonth=month(state.activeDate);
+ let closing=state.balance+result;
+ state.records.push({
+  date:state.activeDate,
+  starting:state.balance,
+  target:target,
+  result:result,
+  closing:closing,
+  achieved:achieved,
+  rate:state.rate
+ });
+ state.balance=closing;
+ state.activeDate=addDay(state.activeDate);
+ if(month(state.activeDate)!==oldMonth)state.rate=state.nextRate;
+ render();
+ if(achieved){
+  celebrate("🏆","DAILY VICTORY!","You achieved your target! Your actual profit was "+money(result)+". One more victory on your journey!");
+ }else{
+  celebrate("💪","KEEP CLIMBING!","Your result was "+(result<0?"a loss of "+money(-result):"a profit of "+money(result))+". Every day teaches something. Your next journey starts with "+money(closing)+".");
+ }
+}
+
+function reports(){
+ let current=state.records;
+ let wk=monday(state.activeDate);
+ let week=current.filter(r=>monday(r.date)===wk);
+ let mo=month(state.activeDate);
+ let monthly=current.filter(r=>month(r.date)===mo);
+ let sum=a=>a.reduce((s,r)=>s+r.result,0);
+ document.getElementById("weekProfit").textContent=money(sum(week));
+ document.getElementById("weekWins").textContent=week.filter(r=>r.achieved).length;
+ document.getElementById("weekInfo").textContent="Week starting "+wk+" • "+week.length+" completed days";
+ document.getElementById("monthProfit").textContent=money(sum(monthly));
+ document.getElementById("monthWins").textContent=monthly.filter(r=>r.achieved).length;
+ document.getElementById("monthInfo").textContent="Month "+mo+" • "+monthly.length+" completed days • Daily target "+state.rate+"%";
+}
+
+function celebrate(emoji,title,message){
+ let c=document.getElementById("celebration");
+ document.getElementById("celebrateEmoji").textContent=emoji;
+ document.getElementById("celebrateTitle").textContent=title;
+ document.getElementById("celebrateText").textContent=message;
+ c.style.display="flex";
+ for(let i=0;i<35;i++){
+  let x=document.createElement("div");
+  x.className="confetti";
+  x.textContent=["🎉","✨","⭐","🎊"][i%4];
+  x.style.left=Math.random()*100+"vw";
+  x.style.animationDelay=Math.random()+"s";
+  document.body.appendChild(x);
+  setTimeout(()=>x.remove(),3500);
+ }
+}
+
+function backup(){
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="trading-victory-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function restore(){
+ let file=document.getElementById("restoreFile").files[0];
+ if(!file){alert("Choose a backup JSON file first.");return;}
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let s=JSON.parse(reader.result);
+   if(!s||!Array.isArray(s.records)||!s.activeDate||
+   !Number.isFinite(s.balance)||!Number.isFinite(s.rate)){
+    throw new Error("Invalid backup");
+   }
+   if(!confirm("Replace current progress with this backup?"))return;
+   state=s;render();alert("Backup restored successfully.");
+  }catch(e){alert("This backup file is invalid.");}
+ };
+ reader.readAsText(file);
+}
+render();
+</script>
+</body>
+</html>
